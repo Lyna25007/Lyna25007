@@ -1,0 +1,192 @@
+<div class="mx-auto max-w-3xl p-6">
+  <div class="mb-4 rounded-xl p-3 text-sm"
+       [ngClass]="isWebSocketConnected() ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-orange-50 text-orange-800 border border-orange-200'">
+    <strong>WebSocket:</strong> {{ getWebSocketStatus() }}
+    <button (click)="testWebSocketConnection()"
+            class="ml-2 px-2 py-1 text-xs bg-gray-100 rounded hover:bg-gray-200">
+      Test
+    </button>
+  </div>
+
+  <div class="rounded-2xl border bg-white p-6 shadow-sm">
+    <h2 class="text-2xl font-semibold tracking-tight">Informations du client</h2>
+    <p class="mt-1 text-sm text-gray-600">Veuillez renseigner les champs requis.</p>
+
+    <!-- ✅ NOUVEAU: Messages de succès/erreur -->
+    <div *ngIf="successMsg" class="mt-4 rounded-xl bg-green-50 p-4 text-green-800 border border-green-200">
+      {{ successMsg }}
+    </div>
+    <div *ngIf="errorMsg" class="mt-4 rounded-xl bg-red-50 p-4 text-red-800 border border-red-200">
+      {{ errorMsg }}
+    </div>
+
+    <form [formGroup]="clientForm" (ngSubmit)="onSubmit()" class="mt-6 space-y-6">
+      <!-- Ligne: Nom + Email -->
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <!-- Nom -->
+        <div>
+          <label for="nom" class="mb-1 block text-sm font-medium text-gray-700">Nom <span class="text-red-500">*</span></label>
+          <input
+            id="nom"
+            type="text"
+            formControlName="nom"
+            [class]="
+              'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+              (isInvalid('nom')
+                ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+            "
+            placeholder="Traoré"
+          />
+          <div *ngIf="isInvalid('nom')" class="mt-1 text-xs text-red-600">
+            Le nom est requis.
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="mb-1 block text-sm font-medium text-gray-700">Email <span class="text-red-500">*</span></label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            [class]="
+              'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+              (isInvalid('email')
+                ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+            "
+            placeholder="exemple@domaine.com"
+          />
+          <div *ngIf="isInvalid('email')" class="mt-1 text-xs text-red-600">
+            Adresse email valide requise.
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-2 border-gray-200" />
+
+      <h3 class="text-lg font-semibold">Informations du père</h3>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div>
+          <label for="nomPere" class="mb-1 block text-sm font-medium text-gray-700">Nom du Père <span class="text-red-500">*</span></label>
+          <input id="nomPere" type="text" formControlName="nomPere"
+                 [class]="
+                   'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+                   (isInvalid('nomPere')
+                     ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                     : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+                 "
+                 placeholder="Nom du père" />
+          <div *ngIf="isInvalid('nomPere')" class="mt-1 text-xs text-red-600">
+            Le nom du père est requis.
+          </div>
+        </div>
+        <div>
+          <label for="prenomPere" class="mb-1 block text-sm font-medium text-gray-700">Prénom du Père <span class="text-red-500">*</span></label>
+          <input id="prenomPere" type="text" formControlName="prenomPere"
+                 [class]="
+                   'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+                   (isInvalid('prenomPere')
+                     ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                     : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+                 "
+                 placeholder="Prénom du père" />
+          <div *ngIf="isInvalid('prenomPere')" class="mt-1 text-xs text-red-600">
+            Le prénom du père est requis.
+          </div>
+        </div>
+        <div>
+          <label for="profPere" class="mb-1 block text-sm font-medium text-gray-700">Profession du Père <span class="text-red-500">*</span></label>
+          <input id="profPere" type="text" formControlName="profPere"
+                 [class]="
+                   'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+                   (isInvalid('profPere')
+                     ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                     : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+                 "
+                 placeholder="Ex: Enseignant" />
+          <div *ngIf="isInvalid('profPere')" class="mt-1 text-xs text-red-600">
+            La profession du père est requise.
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-lg font-semibold">Informations de la mère</h3>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div>
+          <label for="nomMere" class="mb-1 block text-sm font-medium text-gray-700">Nom de la Mère <span class="text-red-500">*</span></label>
+          <input id="nomMere" type="text" formControlName="nomMere"
+                 [class]="
+                   'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+                   (isInvalid('nomMere')
+                     ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                     : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+                 "
+                 placeholder="Nom de la mère" />
+          <div *ngIf="isInvalid('nomMere')" class="mt-1 text-xs text-red-600">
+            Le nom de la mère est requis.
+          </div>
+        </div>
+        <div>
+          <label for="prenomMere" class="mb-1 block text-sm font-medium text-gray-700">Prénom de la Mère <span class="text-red-500">*</span></label>
+          <input id="prenomMere" type="text" formControlName="prenomMere"
+                 [class]="
+                   'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+                   (isInvalid('prenomMere')
+                     ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                     : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+                 "
+                 placeholder="Prénom de la mère" />
+          <div *ngIf="isInvalid('prenomMere')" class="mt-1 text-xs text-red-600">
+            Le prénom de la mère est requis.
+          </div>
+        </div>
+        <div>
+          <label for="profMere" class="mb-1 block text-sm font-medium text-gray-700">Profession de la Mère <span class="text-red-500">*</span></label>
+          <input id="profMere" type="text" formControlName="profMere"
+                 [class]="
+                   'block w-full rounded-xl border bg-white px-3 py-2 outline-none transition ' +
+                   (isInvalid('profMere')
+                     ? 'border-red-500 ring-1 ring-red-500/50 focus:ring-red-500'
+                     : 'border-gray-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200')
+                 "
+                 placeholder="Ex: Commerçante" />
+          <div *ngIf="isInvalid('profMere')" class="mt-1 text-xs text-red-600">
+            La profession de la mère est requise.
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button
+          type="submit"
+          [disabled]="clientForm.invalid || submitting || !isWebSocketConnected()"
+          class="inline-flex items-center rounded-xl bg-sky-600 px-5 py-2.5 text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <span *ngIf="submitting" class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+          {{ submitting ? 'Envoi en cours...' : 'Envoyer' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- ✅ NOUVEAU: Notifications en temps réel -->
+    <div *ngIf="notifications.length > 0" class="mt-6">
+      <h4 class="text-sm font-semibold text-gray-700 mb-2">Notifications:</h4>
+      <div class="space-y-1 max-h-32 overflow-y-auto">
+        <div *ngFor="let notification of notifications"
+             class="text-xs p-2 rounded"
+             [ngClass]="{
+               'bg-green-50 text-green-700': notification.includes('✅'),
+               'bg-red-50 text-red-700': notification.includes('❌'),
+               'bg-blue-50 text-blue-700': !notification.includes('✅') && !notification.includes('❌')
+             }">
+          {{ notification }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
